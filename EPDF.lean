@@ -7,6 +7,7 @@ import EPDF.CorrBound
 import EPDF.Defect
 import EPDF.DualGap
 import EPDF.LargeLimit
+import EPDF.LeastSquares
 import EPDF.Margin
 import EPDF.Odd
 import EPDF.Packing

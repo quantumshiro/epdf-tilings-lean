@@ -1,6 +1,6 @@
 import Graph
 
-/-! Lemma 16 and the packing obstruction in §5.3. -/
+/-! Subgroups from cliques and the packing obstruction in §5.3. -/
 namespace EPDF.CliqueProof
 open Finset Critical
 variable {G : Type*} [AddCommGroup G] [DecidableEq G] {T C : Finset G}
@@ -61,7 +61,7 @@ lemma reflect (un : Unique (cayley T o s) h) (z : (0:G) ∈ C)
   rw [← same]
   exact sub (mem_image.mpr ⟨d,hd,rfl⟩)
 
-/-- Lemma 16. Two reflections give -d = (c-d)-c for c distinct from 0,d. -/
+/-- Subgroups from cliques. Two reflections give -d = (c-d)-c for c distinct from 0,d. -/
 theorem subgroup_clique (un : Unique (cayley T o s) h) (hh : 3 ≤ h)
     (z : (0:G) ∈ C) (sz : h ≤ C.card) (mx : Maximal (cayley T o s) C) :
     ∃ H : AddSubgroup G, (H : Set G) = (C : Set G) := by

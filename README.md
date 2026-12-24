@@ -1,4 +1,4 @@
-# Rigidity and stability of external partial difference families from tilings of finite abelian groups
+# Rigidity and stability in tilings of finite abelian groups
 
 Lean proofs and finite checks for the paper by Hiro Nakanishi.
 
@@ -15,7 +15,7 @@ make audit
 ~~~
 
 The Python programs use the standard library. The Lean audit builds the imported
-EPDF modules, checks the additional proofs, compares the axioms of 74 selected
+EPDF modules, checks the additional proofs, compares the axioms of 76 selected
 declarations with [the recorded output](verification/axioms.txt), and checks
 [the dependency diagram](verification/dependencies.md) against the proof terms.
 The three allowed axioms in the record are propext, Classical.choice and Quot.sound.
@@ -26,6 +26,7 @@ The three allowed axioms in the record are propext, Classical.choice and Quot.so
 | --- | --- |
 | Rigidity, nearest subgroups and stability | [Audit.lean](verification/Audit.lean) lists the declarations imported from EPDF |
 | Prime-plane classification and replacement of a factor | [PrimePlane.lean](EPDF/PrimePlane.lean) and the declarations in Audit.lean |
+| Section 7.3, mean distance on prime planes with varying family size | [PlaneLimit.lean](verification/PlaneLimit.lean), plane_distance and plane_stability |
 | Three-point bound and finite subgroup criterion | [OddClosure.lean](verification/OddClosure.lean), in particular gap_bound_three and small_error_closed |
 | Sharp cutoff at 2/9, arbitrary complements, mean distance and both endpoints | [TilingGap.lean](verification/TilingGap.lean) and [SharpCutoff.lean](verification/SharpCutoff.lean) |
 | Gold graphs for every fixed family size and the superquadratic comparison | [GoldSelection.lean](verification/GoldSelection.lean) |
@@ -34,7 +35,7 @@ The three allowed axioms in the record are propext, Classical.choice and Quot.so
 | Alternative proof using cliques | [Graph.lean](verification/Graph.lean), [Cayley.lean](verification/Cayley.lean), [GraphLimit.lean](verification/GraphLimit.lean) |
 | Finite parity estimate and character sum on a union of lines | [Review.lean](verification/Review.lean) |
 | Collinear triples | [Projective.lean](EPDF/Projective.lean) uses a secant count |
-| Examples, appendix algorithms and exhaustive small cases | [examples.py](verification/examples.py) and [review.py](verification/review.py) |
+| Examples, Algorithms 1 and 2, and exhaustive small cases | [examples.py](verification/examples.py) and [review.py](verification/review.py) |
 
 The selected declarations cover mathematical results. Some arguments differ from
 the proofs printed in the paper. The Python implementations and the manuscript

@@ -1,5 +1,12 @@
 ```mermaid
 flowchart BT
+  straight_iff --> binary_plane
+  straight_iff --> classification
+  binary_plane --> plane_distance
+  classification --> plane_distance
+  straight_iff --> plane_distance
+  plane_distance --> plane_stability
+  critical_dichotomy --> plane_stability
   small_error_closed --> odd_eventually_closed
   odd_stability --> odd_eventually_closed
   gap_bound_three --> small_error_closed

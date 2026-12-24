@@ -8,7 +8,7 @@ if not __debug__:
 
 
 def verify(G, zero, sub, factors):
-    """Appendix A. A failed tiling returns its witness, a successful one the diagnostics."""
+    """Algorithms 1 and 2. A failed tiling returns its witness, a successful one the diagnostics."""
     m, n = len(factors), len(factors[0])
     assert m >= 2 and n >= 2 and len(G) == n*n
     assert all(len(T) == n and zero in T and {sub(zero, x) for x in T} == T for T in factors)
@@ -52,7 +52,7 @@ def nine():
     inner = Counter((x-y) % 9 for T in blocks for x,y in product(T-{0}, repeat=2) if x != y)
     assert inner == Counter(S) and all(any((x-y)%9 not in T for x,y in product(T,repeat=2))
                                        for T in blocks)
-    # The appendix does not assume disjoint punctured blocks as an input.
+    # Algorithm 1 does not assume that the punctured blocks are disjoint.
     assert verify(set(range(9)), 0, lambda x, y: (x-y)%9, [blocks[0]]*2)[:3] == ("failure", 1, 2)
     table = []
     for i in range(3):

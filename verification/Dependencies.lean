@@ -1,4 +1,5 @@
 import GraphLimit
+import PlaneLimit
 open Lean
 
 /- Inspect the transitive closure too. Importing the original proof is fine;
@@ -27,7 +28,9 @@ run_cmd do
       if seen.contains n then throwError "Unexpected reference to {n}"
     for n in required do
       unless seen.contains n do throwError "Missing clique step {n}"
-  let names := [`EPDF.Critical.odd_eventually_closed, `EPDF.Critical.small_error_closed,
+  let names := [`EPDF.Plane.binary_plane, `EPDF.Plane.classification, `EPDF.Plane.straight_iff,
+    `EPDF.Critical.plane_distance, `EPDF.Critical.plane_stability,
+    `EPDF.Critical.odd_eventually_closed, `EPDF.Critical.small_error_closed,
     `EPDF.Critical.odd_stability, `EPDF.Critical.critical_dichotomy, `EPDF.Critical.dichotomy,
     `EPDF.Critical.odd_gap, `EPDF.Critical.regular_even, `EPDF.Critical.regular_size,
     `EPDF.Critical.three_point_gap, `EPDF.Critical.gap_bound_three,

@@ -1,4 +1,4 @@
-"""Small-order audit independent of the appendix algorithms. Run with Python 3.10+."""
+"""Small-order audit independent of Algorithms 1 and 2. Run with Python 3.10+."""
 from collections import Counter
 from fractions import Fraction
 from itertools import combinations, product

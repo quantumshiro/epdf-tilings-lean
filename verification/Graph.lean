@@ -1,6 +1,6 @@
 import EPDF.Bounds
 
-/-! Lemma 15. We store the closed neighbourhood, so no ambient finiteness
+/-! Large maximal cliques. We store the closed neighbourhood, so no ambient finiteness
 assumption is needed. On an edge the common-neighbour count increases by two. -/
 namespace EPDF.CliqueProof
 open Finset Filter Topology
@@ -259,7 +259,7 @@ lemma scaled {n r e : ℝ} (np : 0 < n) (he : 0 ≤ e)
   · linarith
   · linarith
 
-/-- Lemma 15. The bounds concern ordinary common neighbours (both endpoints
+/-- Large maximal cliques. The bounds concern ordinary common neighbours (both endpoints
 removed on edges), with one error sequence uniform in the vertices. -/
 theorem unique_large_cliques {W : ℕ → Type*} [∀ j, DecidableEq (W j)]
     (S : ∀ j, Graph (W j)) {n : ℕ → ℕ} {e : ℕ → ℝ} {ρ : ℝ}
