@@ -1,0 +1,39 @@
+# Rigidity and stability of external partial difference families from tilings of finite abelian groups
+
+Lean proofs and finite checks for the paper by Hiro Nakanishi.
+
+## Reproduce the checks
+
+Install Lean with elan and use the toolchain specified in this repository. The first
+build needs internet access to fetch the dependencies pinned in the Lake manifest.
+Use Python 3.10 or newer and GNU Make. Run the commands in the repository root.
+
+~~~sh
+make check
+lake exe cache get
+make audit
+~~~
+
+The Python programs use the standard library. The Lean audit builds the imported
+EPDF modules, checks the additional proofs, compares the axioms of 51 selected
+declarations with [the recorded output](verification/axioms.txt), and checks
+[the dependency diagram](verification/dependencies.md) against the proof terms.
+The three allowed axioms in the record are propext, Classical.choice and Quot.sound.
+
+## Correspondence with the paper
+
+| Result | Starting point |
+| --- | --- |
+| Rigidity, nearest subgroups and stability | [Audit.lean](verification/Audit.lean) lists the declarations imported from EPDF |
+| Equality in the distance bound and density | [Equality.lean](verification/Equality.lean) |
+| Odd families and the distance limits | [OddClosure.lean](verification/OddClosure.lean) and [Matched.lean](verification/Matched.lean) |
+| Alternative proof using cliques | [Graph.lean](verification/Graph.lean), [Cayley.lean](verification/Cayley.lean), [GraphLimit.lean](verification/GraphLimit.lean) |
+| Finite parity estimate and character sum on a union of lines | [Review.lean](verification/Review.lean) |
+| Collinear triples | [Projective.lean](EPDF/Projective.lean) uses a secant count |
+| Examples, appendix algorithms and exhaustive small cases | [examples.py](verification/examples.py) and [review.py](verification/review.py) |
+
+The selected declarations cover mathematical results. Some arguments differ from
+the proofs printed in the paper. The Python implementations and the manuscript
+itself are outside the Lean audit. Finite enumeration checks the indicated orders
+only. The projective tests enumerate all pairs in PG(3,2) and individual four-point
+sets in PG(3,3).
