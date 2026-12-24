@@ -260,7 +260,7 @@ theorem graph_odd_closed {V : ℕ → Type*} [∀ j, AddCommGroup (V j)]
   have van := (graph_odd A odd grow lim).1
   filter_upwards [grow.eventually (eventually_ge_atTop (8*m)),
     van.eventually (gt_mem_nhds (show (0:ℝ)<1/16 by norm_num)),
-    lim.eventually (gt_mem_nhds (show 0<1/(36*m:ℝ) by positivity))] with j big low err
+    lim.eventually (gt_mem_nhds (show 0<1/(12*m:ℝ) by positivity))] with j big low err
   exact small_error_closed (A j) big low err
 #print axioms finite_cliques
 #print axioms unique_large_cliques

@@ -11,6 +11,7 @@ import EPDF.Margin
 import EPDF.Odd
 import EPDF.Packing
 import EPDF.Parity
+import EPDF.PrimePlane
 import EPDF.PrimeSquare
 import EPDF.Product
 import EPDF.Projective

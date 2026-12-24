@@ -35,6 +35,12 @@ def audit(moduli):
     inner = [differences(X-{0}, X-{0}) for X in T]
     full = [differences(X, X) for X in T]
     closed = [set(D) <= X for X, D in zip(T, full)]
+    binary = all(d == 2 for d in moduli)
+    if binary:
+        # The lexicographic indices of binary points add by XOR.
+        quadruples = [sum((a ^ b ^ c ^ d) == 0 for a,b,c,d in combinations(X, 4)) for X in T]
+        for D, C in zip(full, quadruples):
+            assert sum(v*v for v in D.values()) == 3*n*n-2*n+24*C
     partners = [set() for _ in T]
     for i, j in combinations(range(len(T)), 2):
         tiles = len(differences(T[i], T[j])) == size
@@ -59,6 +65,9 @@ def audit(moduli):
                 u = sum(not closed[j] for j in family)
                 p = next(d for d in range(2, n+1) if n % d == 0)
                 assert m*(n-1) + u*(n-n//p) <= size-1
+                if binary and m == 2:
+                    trial = sum((I[g]-(0 if g in S else 2))**2 for g in S | U)
+                    assert trial == 4*(n-1)+24*sum(quadruples[j] for j in family)
                 if U:
                     a = 2 + Fraction(sum(I[g] for g in S), len(S))
                     b = Fraction(sum(I[g] for g in U), len(U))
@@ -66,7 +75,12 @@ def audit(moduli):
                     error = sum((I[g]-(a-2 if g in S else b))**2 for g in S | U)
                     if m % 2:
                         assert error >= max(0, len(U)-m*(n-1))*max(0, 1-abs(b-m))**2
-                    assert 9*error >= u*max(2*a-n-b, 0)**2
+                    gap2 = max(2*a-n-b, 0)**2
+                    assert 3*error >= u*gap2
+                    for j in family:
+                        if not closed[j]:
+                            local = sum((I[g]-(a-2 if g in S else b))**2 for g in full[j] if g)
+                            assert 3*local >= gap2
                     assert 4*size*error >= b*b*len(U)*max(b-c, 0)**2
             visit(family, possible & partners[i])
     visit((), set(range(len(T))))

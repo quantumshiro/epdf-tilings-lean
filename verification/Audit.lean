@@ -2,6 +2,7 @@ import EPDF.Characterization
 import EPDF.Defect
 import EPDF.Product
 import EPDF.PrimeSquare
+import EPDF.PrimePlane
 import EPDF.Packing
 import EPDF.Spread
 import EPDF.Rigidity
@@ -25,9 +26,13 @@ import EPDF.Projective
 #print axioms EPDF.Cyclic.prime_square
 #print axioms EPDF.Pack.packing
 #print axioms EPDF.Pack.exponent
+#print axioms EPDF.Plane.binary_plane
+#print axioms EPDF.Plane.classification
+#print axioms EPDF.Plane.sharp_plane
 #print axioms EPDF.rigidity
 #print axioms EPDF.pds_iff
 #print axioms EPDF.repair
+#print axioms EPDF.replace_factor
 #print axioms EPDF.repair_pair
 #print axioms EPDF.sharpness_limit
 #print axioms EPDF.Critical.minimal

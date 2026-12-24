@@ -2,7 +2,7 @@
 flowchart BT
   small_error_closed --> odd_eventually_closed
   odd_stability --> odd_eventually_closed
-  gap_bound --> small_error_closed
+  gap_bound_three --> small_error_closed
   means --> small_error_closed
   centered --> small_error_closed
   leakage_formula --> small_error_closed
@@ -17,6 +17,7 @@ flowchart BT
   means --> odd_gap
   centered --> odd_gap
   leakage_formula --> odd_gap
+  three_point_gap --> gap_bound_three
   clean --> gap_bound
   bad_cost --> gap_bound
   means --> matching_bound

@@ -15,7 +15,7 @@ make audit
 ~~~
 
 The Python programs use the standard library. The Lean audit builds the imported
-EPDF modules, checks the additional proofs, compares the axioms of 51 selected
+EPDF modules, checks the additional proofs, compares the axioms of 57 selected
 declarations with [the recorded output](verification/axioms.txt), and checks
 [the dependency diagram](verification/dependencies.md) against the proof terms.
 The three allowed axioms in the record are propext, Classical.choice and Quot.sound.
@@ -25,6 +25,8 @@ The three allowed axioms in the record are propext, Classical.choice and Quot.so
 | Result | Starting point |
 | --- | --- |
 | Rigidity, nearest subgroups and stability | [Audit.lean](verification/Audit.lean) lists the declarations imported from EPDF |
+| Prime-plane classification and replacement of a factor | [PrimePlane.lean](EPDF/PrimePlane.lean) and the declarations in Audit.lean |
+| Three-point bound and finite subgroup criterion | [OddClosure.lean](verification/OddClosure.lean), in particular gap_bound_three and small_error_closed |
 | Equality in the distance bound and density | [Equality.lean](verification/Equality.lean) |
 | Odd families and the distance limits | [OddClosure.lean](verification/OddClosure.lean) and [Matched.lean](verification/Matched.lean) |
 | Alternative proof using cliques | [Graph.lean](verification/Graph.lean), [Cayley.lean](verification/Cayley.lean), [GraphLimit.lean](verification/GraphLimit.lean) |

@@ -30,6 +30,7 @@ run_cmd do
   let names := [`EPDF.Critical.odd_eventually_closed, `EPDF.Critical.small_error_closed,
     `EPDF.Critical.odd_stability, `EPDF.Critical.critical_dichotomy, `EPDF.Critical.dichotomy,
     `EPDF.Critical.odd_gap, `EPDF.Critical.regular_even, `EPDF.Critical.regular_size,
+    `EPDF.Critical.three_point_gap, `EPDF.Critical.gap_bound_three,
     `EPDF.Critical.gap_bound, `EPDF.Critical.clean, `EPDF.Critical.bad_cost,
     `EPDF.Critical.means, `EPDF.Critical.centered,
     `EPDF.Critical.leakage_formula, `EPDF.Critical.stable, `EPDF.Critical.reverse_stability,

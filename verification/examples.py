@@ -30,7 +30,7 @@ def verify(G, zero, sub, factors):
             delta -= Fraction(sum(I[g] for g in V)**2, len(V))
     err = delta / (m*n*n)
     avg = Fraction(sum(I[g] for g in U), m*n*n)
-    if n >= 8*m and 16*avg < 1 and 36*m*err < 1:
+    if n >= 8*m and 16*avg < 1 and 12*m*err < 1:
         return True, 0, [(0, T) for T in factors]
     loss, high = [0]*m, [{zero} for _ in factors]
     for g, i in owner.items():
@@ -84,7 +84,8 @@ def sharpness():
         T = {(x, 1 if x == 1 else n-1 if x == n-1 else 0) for x in range(n)}
         D = Counter(((x-u) % n, (y-v) % n) for (x, y), (u, v) in product(T, repeat=2))
         L = sum(c for g, c in D.items() if g not in T)
-        assert 6*n-24 <= L <= 6*n-8 and 9*L < n*n
+        assert Counter(D[g] for g in set(D)-T) == {n-4: 2, 2: 2*(n-3), 1: 2}
+        assert L == 6*n-18 and 9*L < n*n
         assert {g for g, c in D.items() if 2*c >= n} == {(x, 0) for x in range(n)}
         if n == 64:
             G = set(product(range(n), repeat=2))
