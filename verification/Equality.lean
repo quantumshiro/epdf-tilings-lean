@@ -1,3 +1,4 @@
+import TilingGap
 import EPDF.Averages
 import EPDF.Sharpness
 import Mathlib.GroupTheory.Perm.Cycle.Type
@@ -178,10 +179,10 @@ lemma holes (P : Finset (V k)) : (T P \ K k).card = 3 * P.card := by
     show C.card = 3 by decide]
 
 lemma recover {P : Finset (V k)} (hp : P ⊆ plane k)
-    (lt : 6*P.card < q k) (small : 9*loss (T P) < (3*q k)^2) :
+    (lt : 6*P.card < q k) (small : 9*loss (T P) < 2*(3*q k)^2) :
     high (T P) = K k := by
   have size : (high (T P)).card = 3*q k := by
-    simpa [family] using repair_size (family P hp) 0 (by simpa [family] using small)
+    simpa [family] using (TilingGap.size (family P hp) 0 (by simpa [family] using small)).1
   apply eq_of_subset_of_card_le _ (by rw [size,sizeK])
   intro g hg
   by_contra h
@@ -237,18 +238,18 @@ def Attained (d : ℝ) : Prop :=
 
 /-- Every allowed choice of points in the affine hyperplane works. -/
 theorem equality_for_subset {P : Finset (V k)} (hp : P ⊆ plane k)
-    (lt : rate k P.card < 1/6) (sm : defect (rate k P.card) < 1/9) :
+    (lt : rate k P.card < 1/6) (sm : defect (rate k P.card) < 2/9) :
     Realizes (T P) (defect (rate k P.card)) := by
   have qp : (0:ℝ) < q k := by rw [q_eq]; positivity
   have six : 6*P.card < q k := by
     unfold rate at lt
     rw [div_lt_iff₀ qp] at lt
     exact_mod_cast (show 6*(P.card:ℝ)<q k by linarith)
-  have small : 9 * loss (T P) < (3*q k)^2 := by
+  have small : 9 * loss (T P) < 2*(3*q k)^2 := by
     rw [← loss_rate hp,div_lt_div_iff₀ (by rw [q_eq]; positivity) (by norm_num)] at sm
-    exact_mod_cast (show 9*(loss (T P):ℝ)<((3*q k:ℕ):ℝ)^2 by linarith)
+    exact_mod_cast (show 9*(loss (T P):ℝ)<2*((3*q k:ℕ):ℝ)^2 by linarith)
   have e : (family P hp).factors 0 = T P := by simp [family]
-  have rep := repair (family P hp) 0 (by simpa [e] using small)
+  have rep := TilingGap.repair (family P hp) 0 (by simpa [e] using small)
   rw [e] at rep
   unfold Realizes
   dsimp only
@@ -284,7 +285,7 @@ theorem equality_for_subset {P : Finset (V k)} (hp : P ⊆ plane k)
   linarith
 
 theorem equality_at (k t : ℕ) (lt : rate k t < 1/6)
-    (sm : defect (rate k t) < 1/9) : Attained (defect (rate k t)) := by
+    (sm : defect (rate k t) < 2/9) : Attained (defect (rate k t)) := by
   have qp : (0:ℝ) < q k := by rw [q_eq]; positivity
   have six : 6*t < q k := by
     unfold rate at lt
@@ -297,7 +298,7 @@ theorem equality_at (k t : ℕ) (lt : rate k t < 1/6)
   rw [show (family P hp).factors 0 = T P by simp [family]]
   exact equality_for_subset hp lt sm
 
-lemma preimage {x : ℝ} (lo : 0 ≤ x) (hi : x ≤ 1/9) :
+lemma preimage {x : ℝ} (lo : 0 ≤ x) (hi : x ≤ 2/9) :
     ∃ u : ℝ, 0 ≤ u ∧ u < 1/6 ∧ defect u = x := by
   let y := Real.sqrt (1 - 8*x/3)
   have hy : y^2 = 1 - 8*x/3 := Real.sq_sqrt (by linarith)
@@ -329,8 +330,8 @@ lemma dyadic {u v : ℝ} (lo : 0 ≤ u) (h : u < v) :
   push_cast
   exact ⟨Nat.lt_floor_add_one _, by nlinarith [Nat.floor_le (mul_nonneg lo qp.le)]⟩
 
-/-- Every open subinterval of (0, 1/9) contains an attained value. -/
-theorem dense_equality {a b : ℝ} (ha : 0 ≤ a) (hab : a < b) (hb : b ≤ 1/9) :
+/-- Every open subinterval of (0, 2/9) contains an attained value. -/
+theorem dense_equality {a b : ℝ} (ha : 0 ≤ a) (hab : a < b) (hb : b ≤ 2/9) :
     ∃ d, a < d ∧ d < b ∧ Attained d := by
   obtain ⟨u,hu,lu,eu⟩ := preimage ha (hab.le.trans hb)
   obtain ⟨v,_,lv,ev⟩ := preimage (ha.trans hab.le) hb

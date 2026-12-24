@@ -47,6 +47,9 @@ def audit(moduli):
         assert tiles == (set(full[i]).intersection(full[j]) == {0})
         if tiles:
             partners[i].add(j)
+            for a in (i,j):
+                L = sum(v for g,v in full[a].items() if g not in T[a])
+                assert all(d*(n-d) <= L for d in full[a].values())
     counts = Counter()
     def visit(indices, possible):
         for i in sorted(possible):
@@ -92,7 +95,7 @@ def sharp(k, t):
     # Z/9 x V x V. The graph changes at t points in an affine hyperplane.
     q = 2**k
     n = 3*q
-    assert 0 < t < q/6 and 9*3*t*(q-2*t) < q*q
+    assert 0 < t < q/6 and 9*3*t*(q-2*t) < 2*q*q
     T = {(a, x, int(q//2 <= x < q//2+t)) for a in (0, 3, 6) for x in range(q)}
     B = {(a, 0, y) for a in (0, 1, 8) for y in range(q)}
     H = {(a, x, 0) for a, x, _ in T}
@@ -168,3 +171,5 @@ if __name__ == "__main__":
     print("Total", sum(audit(g) for g in groups))
     for k, t in [(5,1), (6,1), (6,2), (7,3), (7,5)]:
         sharp(k, t)
+    for t in range(2,11,2):
+        sharp(7,t)

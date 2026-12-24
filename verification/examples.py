@@ -38,7 +38,7 @@ def verify(G, zero, sub, factors):
             loss[i] += D[g]
         if 2*D[g] >= n:
             high[i].add(g)
-    return delta == 0, err, [(Fraction(L, n*n), H if 9*L < n*n else None)
+    return delta == 0, err, [(Fraction(L, n*n), H if 9*L < 2*n*n else None)
                              for L, H in zip(loss, high)]
 
 
@@ -128,6 +128,44 @@ def gold():
     print(f"Gold graphs over GF(64) checked: b = {b}, normalized squared error = {err}.")
 
 
+def gold_selections(q, modulus):
+    """All choices of at least two slopes over the cubic extension."""
+    n = q**3
+    powers = [1]
+    for _ in range(n-1):
+        x = powers[-1] << 1
+        powers.append(x ^ modulus if x & n else x)
+    assert powers[-1] == 1 and set(powers[:-1]) == set(range(1,n))
+    rows = []
+    used = set()
+    for a in range(q-1):
+        shift = a*((n-1)//(q-1))
+        B = {(powers[i], powers[((q+1)*i+shift) % (n-1)]) for i in range(n-1)}
+        I = Counter((x ^ u, y ^ v) for x,y in B for u,v in B if x != u)
+        assert {I[g] for g in B} == {q-2} and set(I.values()) == {q-2,q}
+        # The support includes B, so this tests disjointness after restoring zero.
+        assert not used.intersection(I)
+        used.update(I)
+        hist = Counter(I.values())
+        assert hist[q-2] == n-1
+        rows.append(hist[q])
+    count = 0
+    for m in range(2,q):
+        for chosen in combinations(rows, m):
+            X = sum(chosen)
+            Y = n*n-1-m*(n-1)-X
+            assert X == m*(n-1)*(n//q-1) and Y == (n-1)*(n+1-m*n//q)
+            b = Fraction(q*X, X+Y)
+            assert b == Fraction(m*(n-q), n+1-m)
+            err = (X*(q-b)**2+Y*b*b)/(m*n*n)
+            assert err == Fraction((n-1)*(n-q)*((q-m)*n+q),n*n*(n+1-m))
+            if (q,m) == (4,3):
+                assert (X,Y) == (2835,1071)
+            count += 1
+    assert count == 2**(q-1)-q
+    print(f"GF({n}): verified all {count} selections of two or more Gold graphs.")
+
+
 def clique_checks():
     """Check the closed-neighbourhood convention and the need for h >= 3."""
     # On the 32 by 32 rook graph, translation reduces every pair to (0,g).
@@ -169,6 +207,18 @@ def clique_checks():
 
 if __name__ == "__main__":
     nine()
+    for N, T, B in [(9, {0,1,8}, {0,3,6}),
+                    (81, {(c+x)%81 for c in (0,27,54) for x in (-1,0,1)},
+                     {3*j%81 for j in range(-4,5)})]:
+        n = len(T)
+        _, _, out = verify(set(range(N)), 0, lambda x,y: (x-y)%N, [T,B])
+        assert out[0] == (Fraction(2,9), None)
+        D = Counter((x-y)%N for x,y in product(T, repeat=2))
+        assert {g for g in D if 2*D[g] >= n} == T and 2 not in T
+        assert Fraction(len(T ^ set(range(0,N,n))), n) == Fraction(4,3)
+    print("Sharp cutoff at 2/9 checked in the cyclic groups of orders 9 and 81.")
     sharpness()
     gold()
+    gold_selections(4, 0b1000011)
+    gold_selections(8, 0b1000010001)
     clique_checks()
