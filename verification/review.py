@@ -35,6 +35,8 @@ def audit(moduli):
     inner = [differences(X-{0}, X-{0}) for X in T]
     full = [differences(X, X) for X in T]
     closed = [set(D) <= X for X, D in zip(T, full)]
+    # Count translations directly, independently of the overlap test.
+    periods = [{h for h in X - {0} if {sub[x][h] for x in X} == X} for X in T]
     binary = all(d == 2 for d in moduli)
     if binary:
         # The lexicographic indices of binary points add by XOR.
@@ -60,6 +62,18 @@ def audit(moduli):
                 S = set().union(*(T[j] for j in family)) - {0}
                 U = group - S - {0}
                 I = sum((inner[j] for j in family), Counter())
+                # Section 8.1, also when U is empty.  Fitting the inner
+                # mean alone already gives the claimed lower bound.
+                P = sum(len(periods[j]) for j in family)
+                shifts = set().union(*(periods[j] for j in family))
+                assert len(shifts) == P and shifts <= S
+                assert all(I[h] == n-2 for h in shifts)
+                loss = sum(v for j in family for g,v in full[j].items() if g not in T[j])
+                mean = Fraction(sum(I[g] for g in S), len(S))
+                assert n-2-mean == Fraction(loss, m*(n-1))
+                assert sum((I[g]-mean)**2 for g in S) >= P*(n-2-mean)**2
+                if all(periods[i] or periods[j] for i,j in combinations(family, 2)):
+                    assert P >= m-1
                 E = differences(S, S)
                 for g in S | U:
                     assert E[g]-I[g] == (m-1)*(m-2 if g in S else m)

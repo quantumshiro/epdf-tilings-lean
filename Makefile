@@ -23,7 +23,8 @@ audit:
 	cd "$(LEAN_DIR)" && LEAN_PATH="$(BUILD):$$LEAN_PATH" lake env lean -R "$(VERIFY)" -o "$(BUILD)/GraphLimit.olean" "$(VERIFY)/GraphLimit.lean" > "$(BUILD)/graphlimit.log"
 	cd "$(LEAN_DIR)" && lake env lean -R "$(VERIFY)" -o "$(BUILD)/Review.olean" "$(VERIFY)/Review.lean" > "$(BUILD)/review.log"
 	cd "$(LEAN_DIR)" && lake env lean -R "$(VERIFY)" -o "$(BUILD)/PlaneLimit.olean" "$(VERIFY)/PlaneLimit.lean" > "$(BUILD)/plane.log"
-	cat build/axioms.txt build/odd.log build/match.log build/equality.log build/graph.log build/cayley.log build/graphlimit.log build/review.log build/gap10.log build/sharp10.log build/gsel.log build/plane.log > build/audit.txt
+	cd "$(LEAN_DIR)" && LEAN_PATH="$(BUILD):$$LEAN_PATH" lake env lean -R "$(VERIFY)" -o "$(BUILD)/PeriodsLimit.olean" "$(VERIFY)/PeriodsLimit.lean" > "$(BUILD)/periods.log"
+	cat build/axioms.txt build/odd.log build/match.log build/equality.log build/graph.log build/cayley.log build/graphlimit.log build/review.log build/gap10.log build/sharp10.log build/gsel.log build/plane.log build/periods.log > build/audit.txt
 	diff -u verification/axioms.txt build/audit.txt
 	cd "$(LEAN_DIR)" && LEAN_PATH="$(BUILD):$$LEAN_PATH" lake env lean "$(VERIFY)/Dependencies.lean" > "$(BUILD)/dependencies.md"
 	diff -u verification/dependencies.md build/dependencies.md

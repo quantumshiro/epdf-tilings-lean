@@ -1,5 +1,6 @@
 import GraphLimit
 import PlaneLimit
+import PeriodsLimit
 open Lean
 
 /- Inspect the transitive closure too. Importing the original proof is fine;
@@ -28,7 +29,13 @@ run_cmd do
       if seen.contains n then throwError "Unexpected reference to {n}"
     for n in required do
       unless seen.contains n do throwError "Missing clique step {n}"
-  let names := [`EPDF.Plane.binary_plane, `EPDF.Plane.classification, `EPDF.Plane.straight_iff,
+  let names := [
+    `EPDF.Critical.period_iff, `EPDF.Critical.period_part, `EPDF.Critical.parts,
+    `EPDF.Critical.period_bound, `EPDF.Critical.periods_eq_erase, `EPDF.Critical.periodCount_eq,
+    `EPDF.Critical.period_residual, `EPDF.Critical.period_leak, `EPDF.Critical.hajos_pair,
+    `EPDF.Critical.hajos_count, `EPDF.Critical.far_periods, `EPDF.Critical.far_aperiodic,
+    `EPDF.Critical.period_stability, `EPDF.Critical.hajos_stability, `EPDF.Critical.periodic_eventually_closed,
+    `EPDF.Plane.binary_plane, `EPDF.Plane.classification, `EPDF.Plane.straight_iff,
     `EPDF.Critical.plane_distance, `EPDF.Critical.plane_stability,
     `EPDF.Critical.odd_eventually_closed, `EPDF.Critical.small_error_closed,
     `EPDF.Critical.odd_stability, `EPDF.Critical.critical_dichotomy, `EPDF.Critical.dichotomy,

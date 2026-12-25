@@ -1,5 +1,31 @@
 ```mermaid
 flowchart BT
+  period_part --> period_bound
+  parts --> period_bound
+  means --> period_bound
+  leakage_formula --> period_bound
+  period_iff --> periods_eq_erase
+  periods_eq_erase --> periodCount_eq
+  period_part --> period_residual
+  parts --> period_residual
+  periodCount_eq --> period_residual
+  leakage_formula --> period_residual
+  period_bound --> period_leak
+  periodCount_eq --> period_leak
+  periods_eq_erase --> hajos_pair
+  periodCount_eq --> hajos_count
+  hajos_pair --> hajos_count
+  period_leak --> far_periods
+  periodCount_eq --> far_aperiodic
+  far_periods --> far_aperiodic
+  period_leak --> period_stability
+  means --> period_stability
+  stable --> period_stability
+  hajos_count --> hajos_stability
+  period_stability --> hajos_stability
+  periodCount_eq --> periodic_eventually_closed
+  period_stability --> periodic_eventually_closed
+  small_error_closed --> periodic_eventually_closed
   straight_iff --> binary_plane
   straight_iff --> classification
   binary_plane --> plane_distance

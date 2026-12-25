@@ -15,7 +15,7 @@ make audit
 ~~~
 
 The Python programs use the standard library. The Lean audit builds the imported
-EPDF modules, checks the additional proofs, compares the axioms of 76 selected
+EPDF modules, checks the additional proofs, compares the axioms of 87 selected
 declarations with [the recorded output](verification/axioms.txt), and checks
 [the dependency diagram](verification/dependencies.md) against the proof terms.
 The three allowed axioms in the record are propext, Classical.choice and Quot.sound.
@@ -27,6 +27,7 @@ The three allowed axioms in the record are propext, Classical.choice and Quot.so
 | Rigidity, nearest subgroups and stability | [Audit.lean](verification/Audit.lean) lists the declarations imported from EPDF |
 | Prime-plane classification and replacement of a factor | [PrimePlane.lean](EPDF/PrimePlane.lean) and the declarations in Audit.lean |
 | Section 7.3, mean distance on prime planes with varying family size | [PlaneLimit.lean](verification/PlaneLimit.lean), plane_distance and plane_stability |
+| Section 8.1, periods and the Hajós property | [PeriodsLimit.lean](verification/PeriodsLimit.lean), period_residual, far_periods, far_aperiodic, hajos_count and hajos_stability |
 | Three-point bound and finite subgroup criterion | [OddClosure.lean](verification/OddClosure.lean), in particular gap_bound_three and small_error_closed |
 | Sharp cutoff at 2/9, arbitrary complements, mean distance and both endpoints | [TilingGap.lean](verification/TilingGap.lean) and [SharpCutoff.lean](verification/SharpCutoff.lean) |
 | Gold graphs for every fixed family size and the superquadratic comparison | [GoldSelection.lean](verification/GoldSelection.lean) |
@@ -36,6 +37,18 @@ The three allowed axioms in the record are propext, Classical.choice and Quot.so
 | Finite parity estimate and character sum on a union of lines | [Review.lean](verification/Review.lean) |
 | Collinear triples | [Projective.lean](EPDF/Projective.lean) uses a secant count |
 | Examples, Algorithms 1 and 2, and exhaustive small cases | [examples.py](verification/examples.py) and [review.py](verification/review.py) |
+
+In Section 8.1, periodCount sums the sizes of the translation stabilizers
+minus one per factor. The lemma periods_eq_erase identifies those translations
+with the nonzero periods in [Periods.lean](EPDF/Periods.lean). Apply
+period_residual to the fit given by EPDF.Critical.means to obtain the
+unnormalized residual bound. The proof of hajos_stability uses the Hajós
+property of the ambient groups directly. It does not assume the periodicity
+of the chosen factors. The classification of such groups is not formalized.
+The more general period_stability allows any eventually positive uniform
+lower bound on the ratio of periodCount to the number of factors.
+For fixed family size, periodic_eventually_closed uses just one periodic
+factor at each sufficiently large index.
 
 The selected declarations cover mathematical results. Some arguments differ from
 the proofs printed in the paper. The Python implementations and the manuscript
