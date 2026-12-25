@@ -1,3 +1,4 @@
+import SharpCutoff
 import EPDF.Periods
 import OddClosure
 
@@ -91,6 +92,20 @@ theorem hajos_count (h : Hajos G) : m - 1 ≤ periodCount F := by
     _ ≤ ∑ i ∈ I, (periods F i).card := sum_le_sum fun i hi =>
       card_pos.mpr (mem_filter.mp hi).2
     _ ≤ _ := sum_le_sum_of_subset (subset_univ I)
+
+/-- Finite-size estimate for a group with the Hajós property. -/
+theorem hajos_bound (h : Hajos G) : distance F ≤ 9 * Real.sqrt (2 * critical F) := by
+  have m2 := F.nontrivial_m
+  have mp : (0:ℝ) < m := by exact_mod_cast (show 0 < m by omega)
+  have t : m ≤ 2 * periodCount F := by have := hajos_count F h; omega
+  have half : (1:ℝ)/2 ≤ (periodCount F : ℝ) / m := by
+    rw [le_div_iff₀ mp]
+    have tt : (m:ℝ) ≤ 2 * periodCount F := by exact_mod_cast t
+    linarith
+  have sq : leak F ^ 2 ≤ 2 * critical F := by
+    linarith [mul_le_mul_of_nonneg_right half (sq_nonneg (leak F)), period_leak F]
+  exact (TilingGap.average_bound F).trans
+    (mul_le_mul_of_nonneg_left (Real.le_sqrt_of_sq_le sq) (by norm_num))
 
 variable {V : ℕ → Type*} [∀ j, AddCommGroup (V j)] [∀ j, DecidableEq (V j)]
   [∀ j, Fintype (V j)] {N M : ℕ → ℕ}
@@ -191,6 +206,7 @@ theorem periodic_eventually_closed (A : ∀ j, ExactFamily (G := V j) (N j) m)
 #print axioms period_leak
 #print axioms hajos_pair
 #print axioms hajos_count
+#print axioms hajos_bound
 #print axioms far_periods
 #print axioms far_aperiodic
 #print axioms period_stability

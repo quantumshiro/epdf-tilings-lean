@@ -174,7 +174,36 @@ def dimension_six():
     assert sum((-1)**(x % 2) for x in T) == 2*j-(r-1) == 0
 
 
+def arbitrary_tiles():
+    # In C_n × C_3, move one point of C_n × {0} to another row.
+    # This includes tiles missing zero. The prime n differs from 3,
+    # so the horizontal subgroup is the only subgroup of order n.
+    for n in (13, 17, 19):
+        G = set(product(range(n), range(3)))
+        H = {(i, 0) for i in range(n)}
+        for j in range(n):
+            T = H - {(j, 0)} | {(j, 1)}
+            assert ((0, 0) in T) == (j != 0)
+            assert T != {(-x % n, -y % 3) for x, y in T}
+            D = Counter(((x-u) % n, (y-v) % 3) for x, y in T for u, v in T)
+            L = sum(D[g] for g in G - T)
+            assert 9*L < 2*n*n
+            assert all(d*(n-d) <= L for d in D.values())
+            assert {g for g in G if 2*D[g] >= n} == H
+            t = len(T - H)
+            assert 6*t < n and 3*t*(n-2*t) <= L
+            # Every complement has a translate containing zero.
+            for a, b in combinations(G - {(0, 0)}, 2):
+                B = {(0, 0), a, b}
+                if D[a] or D[b] or D[((a[0]-b[0]) % n, (a[1]-b[1]) % 3)]:
+                    continue
+                assert {((x+u) % n, (y+v) % 3) for x, y in H for u, v in B} == G
+            assert {((x+1) % n, (y+v) % 3) for x, y in T for v in range(3)} == G
+    print("Arbitrary tiles: 49 nonsymmetric tiles with unequal complement sizes")
+
+
 if __name__ == "__main__":
+    arbitrary_tiles()
     dimension_six()
     for q in (2,3):
         planes(q)

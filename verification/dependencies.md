@@ -1,5 +1,21 @@
 ```mermaid
 flowchart BT
+  paired_loss --> tile_loss
+  tile_loss --> tile_gap
+  tile_gap --> tile_closed
+  tile_gap --> tile_size
+  tile_closed --> tile_size
+  tile_closed --> tile_repair
+  tile_size --> tile_repair
+  tile_closed --> tile_preserve
+  tile_size --> tile_preserve
+  tile_repair --> arbitrary_tile
+  tile_preserve --> arbitrary_tile
+  tiles_iff --> arbitrary_tile
+  tile_repair --> repair
+  average_bound --> hajos_bound
+  period_leak --> hajos_bound
+  hajos_count --> hajos_bound
   period_part --> period_bound
   parts --> period_bound
   means --> period_bound

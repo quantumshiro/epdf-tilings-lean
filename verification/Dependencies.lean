@@ -30,6 +30,10 @@ run_cmd do
     for n in required do
       unless seen.contains n do throwError "Missing clique step {n}"
   let names := [
+    `EPDF.TilingGap.paired_loss, `EPDF.TilingGap.tile_loss, `EPDF.TilingGap.tile_gap,
+    `EPDF.TilingGap.tile_closed, `EPDF.TilingGap.tile_size, `EPDF.TilingGap.tile_repair,
+    `EPDF.TilingGap.tile_preserve, `EPDF.TilingGap.tiles_iff, `EPDF.TilingGap.arbitrary_tile,
+    `EPDF.TilingGap.repair, `EPDF.TilingGap.average_bound, `EPDF.Critical.hajos_bound,
     `EPDF.Critical.period_iff, `EPDF.Critical.period_part, `EPDF.Critical.parts,
     `EPDF.Critical.period_bound, `EPDF.Critical.periods_eq_erase, `EPDF.Critical.periodCount_eq,
     `EPDF.Critical.period_residual, `EPDF.Critical.period_leak, `EPDF.Critical.hajos_pair,

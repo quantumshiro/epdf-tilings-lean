@@ -83,48 +83,56 @@ private lemma other (F : ExactFamily (G := G) n m) (i : Fin m) : ∃ j : Fin m, 
   · exact ⟨⟨1,by omega⟩,by intro he; have := congrArg Fin.val he; simp_all⟩
   · exact ⟨⟨0,by omega⟩,fun he => h (congrArg Fin.val he)⟩
 
-theorem gap (i : Fin m) (sm : 9*loss (F.factors i) < 2*n^2) (g : G) :
-    3*diffCount (F.factors i) (F.factors i) g < n ∨
-    2*n < 3*diffCount (F.factors i) (F.factors i) g := by
-  obtain ⟨j,h⟩ := other F i
-  have b := paired_loss _ _ (F.pair_exact i j h) (F.zero_mem j) g
-  have e := Nat.sub_add_cancel (count_le (F.factors i) (F.factors i) g)
-  rw [F.size] at b e
-  generalize diffCount (F.factors i) (F.factors i) g = d at *
+/-- Only the complement is translated. The defect of T is unchanged. -/
+theorem tile_loss (T B : Finset G) (ex : exactDifference (T : Set G) B) (g : G) :
+    diffCount T T g * (T.card - diffCount T T g) ≤ loss T := by
+  obtain ⟨p,hp,_⟩ := ex 0
+  let C := B.image (fun x => x - p.2)
+  have z : 0 ∈ C := mem_image.mpr ⟨p.2,hp.2.1,sub_self _⟩
+  have sz : C.card = B.card := card_image_of_injective _ (fun _ _ h => sub_left_inj.mp h)
+  apply paired_loss T C _ z
+  apply (exact_iff_disjoint T C (by rw [sz]; exact size_exact T B ex)).mpr
+  rintro u hu ⟨x,hx,y,hy,rfl⟩
+  obtain ⟨a,ha,rfl⟩ := mem_image.mp hx
+  obtain ⟨b,hb,rfl⟩ := mem_image.mp hy
+  exact exact_implies_supportDisjoint ex _ hu ⟨a,ha,b,hb,by abel⟩
+
+theorem tile_gap (T B : Finset G) (ex : exactDifference (T : Set G) B) (sz : T.card = n) (sm : 9*loss T < 2*n^2) (g : G) :
+    3*diffCount T T g < n ∨
+    2*n < 3*diffCount T T g := by
+  have b := tile_loss T B ex g
+  have e := Nat.sub_add_cancel (count_le T T g)
+  rw [sz] at b e
+  generalize diffCount T T g = d at *
   by_contra! h
   nlinarith [mul_nonneg (sub_nonneg.mpr (show (n:ℤ) ≤ 3*d by omega))
     (sub_nonneg.mpr (show (3:ℤ)*d ≤ 2*n by omega))]
 
-theorem closed (i : Fin m) (sm : 9*loss (F.factors i) < 2*n^2) :
-    diffClosed (high (F.factors i) : Set G) := by
+theorem tile_closed (T B : Finset G) (ex : exactDifference (T : Set G) B) (sz : T.card = n) (sm : 9*loss T < 2*n^2) :
+    diffClosed (high T : Set G) := by
   intro x hx y hy
-  simp [high,F.size] at hx hy ⊢
-  have t := triangle (F.factors i) x y
-  rw [F.size] at t
-  have := gap F i sm x
-  have := gap F i sm y
-  have := gap F i sm (x-y)
+  simp [high,sz] at hx hy ⊢
+  have t := triangle T x y
+  rw [sz] at t
+  have := tile_gap T B ex sz sm x
+  have := tile_gap T B ex sz sm y
+  have := tile_gap T B ex sz sm (x-y)
   omega
 
-private lemma support_high (i : Fin m) :
-    (high (F.factors i) : Set G) ⊆ diffSupport (F.factors i) := by
+private lemma tile_support (T : Finset G) (sz : T.card = n) (hn : 0 < n) :
+    (high T : Set G) ⊆ diffSupport T := by
   intro g hg
-  have := F.nontrivial_n
-  simp [high,F.size] at hg
+  simp [high,sz] at hg
   exact count_pos.mp (by omega)
 
-theorem size (i : Fin m) (sm : 9*loss (F.factors i) < 2*n^2) :
-    (high (F.factors i)).card = n ∧ 3*(F.factors i \ high (F.factors i)).card < n := by
-  obtain ⟨j,h⟩ := other F i
-  let T := F.factors i
+theorem tile_size (T B : Finset G) (ex : exactDifference (T : Set G) B) (sz : T.card = n) (sm : 9*loss T < 2*n^2) :
+    (high T).card = n ∧ 3*(T \ high T).card < n := by
   have b : (T \ high T).card * (2*n) ≤ 3*loss T := by
     apply le_trans _ (Nat.mul_le_mul_left 3 (sum_le_sum_of_subset (sdiff_subset (s := T) (t := high T))))
     rw [mul_sum,← smul_eq_mul,← sum_const]
     refine sum_le_sum fun x hx => ?_
-    simp [T,high,F.size] at hx
-    have := gap F i sm x
-    dsimp [T]
-    rw [F.size]
+    simp [high,sz] at hx
+    have := tile_gap T B ex sz sm x
     omega
   have few : 3*(T \ high T).card < n := by
     by_contra! u
@@ -133,12 +141,12 @@ theorem size (i : Fin m) (sm : 9*loss (F.factors i) < 2*n^2) :
   have maj : (T \ high T).card < (high T).card := by
     have c := card_sdiff_add_card_inter T (high T)
     have := card_le_card (inter_subset_right (s₁ := T) (s₂ := high T))
-    have sz : T.card = n := F.size i
     omega
-  have e := size_exact _ _ (replace_factor _ _ _ (F.pair_exact i j h)
-    (closed F i sm) (support_high F i) maj)
-  rw [F.size,F.group_size] at e
-  exact ⟨Nat.eq_of_mul_eq_mul_right (by have := F.nontrivial_n; omega) e,few⟩
+  have e := size_exact _ _ (replace_factor _ _ _ ex
+    (tile_closed T B ex sz sm) (tile_support T sz (by omega)) maj)
+  rw [← size_exact T B ex, sz] at e
+  obtain ⟨p,hp,_⟩ := ex 0
+  exact ⟨Nat.eq_of_mul_eq_mul_right (card_pos.mpr ⟨p.2,hp.2.1⟩) e,few⟩
 
 private theorem normalize_bound (t n l : ℝ) (hn : 0 < n) (ht : 6*t < n)
     (h : 3*t*n ≤ l+6*t^2) :
@@ -155,20 +163,19 @@ private theorem normalize_bound (t n l : ℝ) (hn : 0 < n) (ht : 6*t < n)
 
 /-- A unique nearest subgroup, with its exact order and sharp bounds.
 For any K of order n, |T △ K| = 2 |T ∖ K|. -/
-theorem repair (i : Fin m) (small : 9*loss (F.factors i) < 2*n^2) :
-    let T := F.factors i
+theorem tile_repair (T B : Finset G) (ex : exactDifference (T : Set G) B) (st : T.card = n) (small : 9*loss T < 2*n^2) :
     let H := high T
     let t := (T \ H).card
     0 ∈ H ∧ diffClosed (H : Set G) ∧ H.card = n ∧
     (∀ K : Finset G, diffClosed (K : Set G) → K.card = n → (T \ K).card ≤ t → H = K) ∧
     3*t*n ≤ loss T + 6*t^2 ∧ loss T + 2*t^2 ≤ 3*t*n ∧
     2*(t:ℝ)/n ≤ (1-Real.sqrt (1-8*((loss T:ℝ)/n^2)/3))/2 := by
-  obtain ⟨sz,few⟩ := size F i small
-  have hc := closed F i small
-  have h := sharp _ _ hc (sz.trans (F.size i).symm) _ rfl
-  rw [F.size] at h
-  have six : 6*(F.factors i \ high (F.factors i)).card < n := by
-    generalize (F.factors i \ high (F.factors i)).card = t at *
+  obtain ⟨sz,few⟩ := tile_size T B ex st small
+  have hc := tile_closed T B ex st small
+  have h := sharp _ _ hc (sz.trans st.symm) _ rfl
+  rw [st] at h
+  have six : 6*(T \ high T).card < n := by
+    generalize (T \ high T).card = t at *
     by_contra! bad
     have a : (6*(t:ℤ)-n)*(n-3*(t:ℤ)) ≥ 0 :=
       mul_nonneg (by omega) (by omega)
@@ -177,34 +184,123 @@ theorem repair (i : Fin m) (small : 9*loss (F.factors i) < 2*n^2) :
   · refine eq_of_subset_of_card_le ?_ (sk.trans sz.symm).le
     intro g hg
     by_contra e
-    have c := compare_count (F.factors i) K g
+    have c := compare_count T K g
     have zero : diffCount K K g = 0 := by
       apply Nat.eq_zero_of_not_pos
       intro a
       obtain ⟨x,hx,y,hy,rfl⟩ := count_pos.mp a
       exact e (hk _ hy _ hx)
     rw [zero] at c
-    simp [high,F.size] at hg
+    simp [high,st] at hg
     omega
-  · exact_mod_cast (show 0 < n by have := F.nontrivial_n; omega)
+  · exact_mod_cast (show 0 < n by omega)
   · exact_mod_cast six
   · exact_mod_cast h.1
+
+theorem tile_preserve (T B : Finset G) (ex : exactDifference (T : Set G) B)
+    (sm : 9*loss T < 2*T.card^2) : exactDifference (high T : Set G) B := by
+  obtain ⟨sz,few⟩ := tile_size T B ex rfl sm
+  exact replace_factor _ _ _ ex (tile_closed T B ex rfl sm)
+    (tile_support T rfl (by omega)) (by omega)
+
+/-- Tiling by sums and by differences agree without symmetry.
+For fixed g, surplus or missing representations are detected by injectivity. -/
+def Tiles (T B : Finset G) : Prop :=
+  ∀ g : G, ∃! p : G × G, p.1 ∈ T ∧ p.2 ∈ B ∧ p.1 + p.2 = g
+
+omit [DecidableEq G] in
+theorem tiles_iff (T B : Finset G) : Tiles T B ↔ exactDifference (T : Set G) B := by
+  let f : T × B → G := fun p => p.1.val + p.2.val
+  constructor
+  · intro ex
+    have bij : Function.Bijective f := by
+      constructor
+      · intro p q e
+        obtain ⟨_,_,u⟩ := ex (f q)
+        have z := (u (p.1.val,p.2.val) ⟨p.1.property,p.2.property,e⟩).trans
+          (u (q.1.val,q.2.val) ⟨q.1.property,q.2.property,rfl⟩).symm
+        exact Prod.ext (Subtype.ext (congrArg Prod.fst z)) (Subtype.ext (congrArg Prod.snd z))
+      · intro g
+        obtain ⟨p,⟨a,b,e⟩,_⟩ := ex g
+        exact ⟨(⟨_,a⟩,⟨_,b⟩),e⟩
+    apply (exact_iff_disjoint T B (by
+      simpa using (Fintype.bijective_iff_injective_and_card f).mp bij |>.2)).mpr
+    rintro g ⟨x,hx,y,hy,rfl⟩ ⟨a,ha,b,hb,e⟩
+    have h : x + b = y + a := by
+      calc
+        _ = x + (b-a) + a := by abel
+        _ = y + a := by rw [e]; abel
+    have k := bij.1 (a₁ := (⟨x,hx⟩,⟨b,hb⟩)) (a₂ := (⟨y,hy⟩,⟨a,ha⟩)) h
+    exact sub_eq_zero.mpr (congrArg (fun p : T × B => p.1.val) k.symm)
+  · intro ex g
+    have inj : Function.Injective f := by
+      intro p q e
+      change p.1.val + p.2.val = q.1.val + q.2.val at e
+      have a := exact_implies_crossUnique ex _ _ _ _ p.1.property q.1.property
+        q.2.property p.2.property (by
+          calc
+            _ = q.1.val + q.2.val - p.1.val - q.1.val := by abel
+            _ = _ := by rw [← e]; abel)
+      exact Prod.ext (Subtype.ext a.1) (Subtype.ext a.2.symm)
+    have bij := (Fintype.bijective_iff_injective_and_card f).mpr
+      ⟨inj,by simpa using size_exact T B ex⟩
+    obtain ⟨p,e⟩ := bij.2 g
+    refine ⟨(p.1.val,p.2.val),⟨p.1.property,p.2.property,e⟩,?_⟩
+    rintro ⟨x,y⟩ ⟨hx,hy,eq⟩
+    have k := inj (a₁ := (⟨x,hx⟩,⟨y,hy⟩)) (a₂ := p) (eq.trans e.symm)
+    exact congrArg (fun z : T × B => (z.1.val,z.2.val)) k
+
+/-- The local theorem for a single arbitrary tile, in sum notation. -/
+theorem arbitrary_tile (T B : Finset G) (ex : Tiles T B) (sm : 9*loss T < 2*T.card^2) :
+    let H := high T
+    let t := (T \ H).card
+    0 ∈ H ∧ diffClosed (H : Set G) ∧ H.card = T.card ∧
+    (∀ K : Finset G, diffClosed (K : Set G) → K.card = T.card → (T \ K).card ≤ t → H = K) ∧
+    2*(t:ℝ)/T.card ≤ (1-Real.sqrt (1-8*((loss T:ℝ)/T.card^2)/3))/2 ∧
+    ∀ C : Finset G, Tiles T C → Tiles H C := by
+  obtain ⟨z,c,s,u,_,_,d⟩ := tile_repair T B ((tiles_iff T B).mp ex) rfl sm
+  exact ⟨z,c,s,u,d,fun C e => (tiles_iff _ _).mpr (tile_preserve _ _ ((tiles_iff _ _).mp e) sm)⟩
+
+theorem gap (i : Fin m) (sm : 9*loss (F.factors i) < 2*n^2) (g : G) :
+    3*diffCount (F.factors i) (F.factors i) g < n ∨
+    2*n < 3*diffCount (F.factors i) (F.factors i) g := by
+  obtain ⟨j,h⟩ := other F i
+  exact tile_gap _ _ (F.pair_exact i j h) (F.size i) sm g
+
+theorem closed (i : Fin m) (sm : 9*loss (F.factors i) < 2*n^2) :
+    diffClosed (high (F.factors i) : Set G) := by
+  obtain ⟨j,h⟩ := other F i
+  exact tile_closed _ _ (F.pair_exact i j h) (F.size i) sm
+
+theorem size (i : Fin m) (sm : 9*loss (F.factors i) < 2*n^2) :
+    (high (F.factors i)).card = n ∧ 3*(F.factors i \ high (F.factors i)).card < n := by
+  obtain ⟨j,h⟩ := other F i
+  exact tile_size _ _ (F.pair_exact i j h) (F.size i) sm
+
+theorem repair (i : Fin m) (small : 9*loss (F.factors i) < 2*n^2) :
+    let T := F.factors i
+    let H := high T
+    let t := (T \ H).card
+    0 ∈ H ∧ diffClosed (H : Set G) ∧ H.card = n ∧
+    (∀ K : Finset G, diffClosed (K : Set G) → K.card = n → (T \ K).card ≤ t → H = K) ∧
+    3*t*n ≤ loss T + 6*t^2 ∧ loss T + 2*t^2 ≤ 3*t*n ∧
+    2*(t:ℝ)/n ≤ (1-Real.sqrt (1-8*((loss T:ℝ)/n^2)/3))/2 := by
+  obtain ⟨j,h⟩ := other F i
+  exact tile_repair _ _ (F.pair_exact i j h) (F.size i) small
 
 theorem preserve (i : Fin m) (sm : 9*loss (F.factors i) < 2*n^2)
     (B : Finset G) (ex : exactDifference (F.factors i : Set G) B) :
     exactDifference (high (F.factors i) : Set G) B := by
-  apply replace_factor _ _ _ ex (closed F i sm) (support_high F i)
-  obtain ⟨sz,few⟩ := size F i sm
-  omega
+  exact tile_preserve _ _ ex (by rwa [F.size])
 
 theorem pair {i j : Fin m} (hij : i ≠ j)
     (hi : 9*loss (F.factors i) < 2*n^2) (hj : 9*loss (F.factors j) < 2*n^2) :
     exactDifference (high (F.factors i) : Set G) (high (F.factors j)) := by
   apply (exact_iff_disjoint _ _ (by rw [(size F i hi).1,(size F j hj).1,F.group_size])).mpr
   rintro g ⟨x,hx,y,hy,rfl⟩ ⟨a,ha,b,hb,he⟩
-  apply exact_implies_supportDisjoint (F.pair_exact i j hij) _ (support_high F i (closed F i hi y hy x hx))
+  apply exact_implies_supportDisjoint (F.pair_exact i j hij) _ (tile_support _ (F.size i) (by have := F.nontrivial_n; omega) (closed F i hi y hy x hx))
   rw [← he]
-  exact support_high F j (closed F j hj b hb a ha)
+  exact tile_support _ (F.size j) (by have := F.nontrivial_n; omega) (closed F j hj b hb a ha)
 
 private def A : Finset (ZMod 9) := {0,1,8}
 private def C : Finset (ZMod 9) := {0,3,6}
@@ -229,6 +325,9 @@ theorem endpoint :
       8 (by change (8:ZMod 9) ∈ A; decide))
 
 #print axioms paired_loss
+#print axioms tile_repair
+#print axioms tile_preserve
+#print axioms arbitrary_tile
 #print axioms gap
 #print axioms repair
 #print axioms preserve
