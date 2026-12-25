@@ -7,6 +7,7 @@ all: check audit
 check:
 	python3 -B verification/examples.py
 	python3 -B verification/review.py
+	python3 -B verification/unequal_tiles.py
 
 audit:
 	lake build EPDF

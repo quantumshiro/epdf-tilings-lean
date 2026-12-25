@@ -261,6 +261,31 @@ theorem arbitrary_tile (T B : Finset G) (ex : Tiles T B) (sm : 9*loss T < 2*T.ca
   obtain ⟨z,c,s,u,_,_,d⟩ := tile_repair T B ((tiles_iff T B).mp ex) rfl sm
   exact ⟨z,c,s,u,d,fun C e => (tiles_iff _ _).mpr (tile_preserve _ _ ((tiles_iff _ _).mp e) sm)⟩
 
+omit [DecidableEq G] [Fintype G] in
+theorem Tiles.swap {A B : Finset G} (h : Tiles A B) : Tiles B A := by
+  intro g
+  obtain ⟨⟨x,y⟩, ⟨hx,hy,e⟩,u⟩ := h g
+  refine ⟨(y,x), ⟨hy,hx, by simpa only [add_comm] using e⟩,?_⟩
+  rintro ⟨b,a⟩ ⟨hb,ha,eq⟩
+  exact congrArg Prod.swap (u (a,b) ⟨ha,hb,by simpa only [add_comm] using eq⟩)
+
+/-- Replace precisely the selected factors. Sizes may differ, and neither
+symmetry nor membership of zero in the factors is assumed. -/
+theorem simultaneous {ι : Type*} (T : ι → Finset G) (select : ι → Prop)
+    [DecidablePred select] (pairs : ∀ i j, i ≠ j → Tiles (T i) (T j))
+    (small : ∀ i, select i → 9*loss (T i) < 2*(T i).card^2) :
+    let R := fun i => if select i then high (T i) else T i
+    ∀ i j, i ≠ j → Tiles (R i) (R j) := by
+  intro R i j ne
+  have step (k : ι) (B : Finset G) (h : Tiles (T k) B) : Tiles (R k) B := by
+    dsimp [R]
+    split
+    · rename_i hk
+      obtain ⟨_,_,_,_,_,pres⟩ := arbitrary_tile _ _ h (small k hk)
+      exact pres B h
+    · exact h
+  exact (step j _ (step i _ (pairs i j ne)).swap).swap
+
 theorem gap (i : Fin m) (sm : 9*loss (F.factors i) < 2*n^2) (g : G) :
     3*diffCount (F.factors i) (F.factors i) g < n ∨
     2*n < 3*diffCount (F.factors i) (F.factors i) g := by
@@ -328,6 +353,7 @@ theorem endpoint :
 #print axioms tile_repair
 #print axioms tile_preserve
 #print axioms arbitrary_tile
+#print axioms simultaneous
 #print axioms gap
 #print axioms repair
 #print axioms preserve

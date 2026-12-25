@@ -12,6 +12,8 @@ flowchart BT
   tile_repair --> arbitrary_tile
   tile_preserve --> arbitrary_tile
   tiles_iff --> arbitrary_tile
+  arbitrary_tile --> simultaneous
+  swap --> simultaneous
   tile_repair --> repair
   average_bound --> hajos_bound
   period_leak --> hajos_bound

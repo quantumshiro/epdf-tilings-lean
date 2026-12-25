@@ -15,7 +15,7 @@ make audit
 ~~~
 
 The Python programs use the standard library. The Lean audit builds the imported
-EPDF modules, checks the additional proofs, compares the axioms of 91 selected
+EPDF modules, checks the additional proofs, compares the axioms of 92 selected
 declarations with [the recorded output](verification/axioms.txt), and checks
 [the dependency diagram](verification/dependencies.md) against the proof terms.
 The three allowed axioms in the record are propext, Classical.choice and Quot.sound.
@@ -30,6 +30,7 @@ The three allowed axioms in the record are propext, Classical.choice and Quot.so
 | Section 8.1, periods and the Hajós property | [PeriodsLimit.lean](verification/PeriodsLimit.lean), period_residual, far_periods, far_aperiodic, hajos_count, hajos_bound and hajos_stability |
 | Three-point bound and finite subgroup criterion | [OddClosure.lean](verification/OddClosure.lean), in particular gap_bound_three and small_error_closed |
 | Theorem 2 for any finite abelian tile | [TilingGap.lean](verification/TilingGap.lean), tiles_iff, tile_repair, tile_preserve and arbitrary_tile |
+| Theorem 2, simultaneous replacement in any pairwise tiling family | [TilingGap.lean](verification/TilingGap.lean), simultaneous |
 | Sharp cutoff at 2/9, arbitrary complements, mean distance and both endpoints | [TilingGap.lean](verification/TilingGap.lean) and [SharpCutoff.lean](verification/SharpCutoff.lean) |
 | Gold graphs for every fixed family size and the superquadratic comparison | [GoldSelection.lean](verification/GoldSelection.lean) |
 | Equality in the distance bound and density | [Equality.lean](verification/Equality.lean) |
@@ -38,6 +39,7 @@ The three allowed axioms in the record are propext, Classical.choice and Quot.so
 | Finite parity estimate and character sum on a union of lines | [Review.lean](verification/Review.lean) |
 | Collinear triples | [Projective.lean](EPDF/Projective.lean) uses a secant count |
 | Examples, Algorithms 1 and 2, and exhaustive small cases | [examples.py](verification/examples.py) and [review.py](verification/review.py) |
+| Order 351 example and simultaneous replacement for unequal sizes (Python) | [unequal_tiles.py](verification/unequal_tiles.py) |
 
 In Section 8.1, periodCount sums the sizes of the translation stabilizers
 minus one per factor. The lemma periods_eq_erase identifies those translations
@@ -51,7 +53,7 @@ lower bound on the ratio of periodCount to the number of factors.
 For fixed family size, periodic_eventually_closed uses just one periodic
 factor at each sufficiently large index.
 
-The theorem arbitrary_tile uses unique **sum** representations. It does not require equal factor sizes, symmetry or zero in either set. For equal-sized T and H, twice the number of points of T outside H is the size of the symmetric difference. The finite estimate hajos_bound gives mean distance at most nine times the square root of twice the normalized residual.
+The theorem arbitrary_tile uses unique **sum** representations. It does not require equal factor sizes, symmetry or zero in either set. The theorem simultaneous applies this result to each selected factor in a pair, allowing arbitrary index sets. The theorem pair treats the ExactFamily specialization. For equal-sized T and H, twice the number of points of T outside H is the size of the symmetric difference. The finite estimate hajos_bound gives mean distance at most nine times the square root of twice the normalized residual.
 
 The selected declarations cover mathematical results. Some arguments differ from
 the proofs printed in the paper. The Python implementations and the manuscript
